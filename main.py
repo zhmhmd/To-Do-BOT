@@ -58,12 +58,54 @@ async def start(message: Message):
     await message.answer(
         "Привет! Команды:\n"
         "/add - Добавить задачу\n"
-        "/list - Список задач (позже сделаем)\n"
-        "/done - Отметить выполненной (позже)\n"
-        "/delete - Удалить задачу (позже)\n"
-        "/clear - Очистить всё (позже)"
+        "/list - Список задач\n"
+        "/done - Отметить выполненной\n"
+        "/delete - Удалить задачу\n"
+        "/clear - Очистить всё"
     )
 
+
+@dp.message(Command('done'))
+async def done(message: Message, state: FSMContext):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('SELECT * FROM tasks')
+    tasks = cur.fetchall()
+
+    info = ''
+
+    for el in tasks:
+        info += f'Название: {el[2]}\n Срок: {el[3]}\n Статус: {el[4]}\n Создан: {el[5]}\n\n'    
+
+    await message.answer(info)
+
+    cur.close()
+    conn.close()
+
+    await message.answer('Выберите какую задачу отметить как выполнено!')
+    
+    
+
+   
+
+
+@dp.message(Command('list'))
+async def list(message: Message, state: FSMContext):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('SELECT * FROM tasks')
+    tasks = cur.fetchall()
+
+    info = ''
+
+    for el in tasks:
+        info += f' Название: {el[2]}\n Срок: {el[3]}\n Статус: {el[4]}\n Создан: {el[5]}\n\n'
+        
+
+    cur.close()
+    conn.close()
+
+    await message.answer(info)
 
 @dp.message(Command("add"))
 async def add(message: Message, state: FSMContext):
@@ -141,3 +183,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+    
